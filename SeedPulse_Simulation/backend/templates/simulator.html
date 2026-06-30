@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeedPulse | Live Platform Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/simulator.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="top-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+                <div class="logo-text">
+                    <h1>SeedPulse</h1>
+                    <span>Direct-to-Farmer Value Chain Hub</span>
+                </div>
+            </div>
+            <div class="header-badges">
+                <div class="badge-pill connection-status">
+                    <span class="status-dot online"></span>
+                    <span>Live Simulation Environment</span>
+                </div>
+                <div class="badge-pill user-profile">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>Seed Co Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+            
+            <!-- LEFT COLUMN: FARMER MOBILE APP SIMULATOR -->
+            <section class="simulator-section">
+                <div class="section-title-wrapper">
+                    <h2><i class="fa-solid fa-mobile-screen-button"></i> Farmer Client App</h2>
+                    <p>Interact with the simulated Flutter Android app & watch the dashboard react instantly.</p>
+                </div>
+                
+                <div class="phone-wrapper">
+                    <!-- Phone Frame -->
+                    <div class="smartphone">
+                        <!-- Speaker -->
+                        <div class="phone-speaker"></div>
+                        <!-- Status Bar -->
+                        <div class="phone-status-bar">
+                            <span class="time" id="simulator-time">09:41</span>
+                            <div class="status-icons">
+                                <i class="fa-solid fa-signal"></i>
+                                <i class="fa-solid fa-wifi"></i>
+                                <i class="fa-solid fa-battery-three-quarters"></i>
+                            </div>
+                        </div>
+
+                        <!-- Phone Content Area -->
+                        <div class="phone-screen" id="phone-screen">
+                            
+                            <!-- SCREEN 1: REGISTRATION / INITIALIZATION -->
+                            <div class="mobile-screen active" id="mobile-reg-screen">
+                                <div class="mobile-header">
+                                    <div class="mob-logo"><i class="fa-solid fa-leaf"></i> SeedPulse</div>
+                                    <span>Zimbabwe Smallholder Network</span>
+                                </div>
+                                <div class="mobile-body">
+                                    <div class="welcome-box">
+                                        <h3 id="reg-welcome-text">Welcome Farmer!</h3>
+                                        <p id="reg-intro-text">Connect directly to Seed Co to receive AI crop advisory, live prices, and seeds ordering.</p>
+                                    </div>
+                                    <form id="farmer-reg-form" class="mobile-form">
+                                        <div class="form-group">
+                                            <label for="farmer-lang" id="reg-lang-label">Preferred Language</label>
+                                            <select id="farmer-lang">
+                                                <option value="ENG">English</option>
+                                                <option value="SHO">Chishona (Shona)</option>
+                                                <option value="NDE">Sindebele (Ndebele)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="farmer-phone" id="reg-phone-label">Phone Number (E.164)</label>
+                                            <input type="text" id="farmer-phone" placeholder="+263777123456" value="+263777123456" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="farmer-name" id="reg-name-label">Full Name</label>
+                                            <input type="text" id="farmer-name" placeholder="e.g. Charles Mutasa" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="farmer-location" id="reg-loc-label">Location / District</label>
+                                            <select id="farmer-location" required>
+                                                <option value="Mazowe">Mazowe</option>
+                                                <option value="Gweru">Gweru</option>
+                                                <option value="Chinhoyi">Chinhoyi</option>
+                                                <option value="Mutare">Mutare</option>
+                                                <option value="Masvingo">Masvingo</option>
+                                                <option value="Bulawayo">Bulawayo</option>
+                                                <option value="Harare">Harare</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="farmer-variety" id="reg-variety-label">Planted Seed Variety</label>
+                                            <select id="farmer-variety">
+                                                <option value="">None (Just Browsing)</option>
+                                                <option value="SC608">Maize - SC608 (Very Early)</option>
+                                                <option value="SC727">Maize - SC727 (Late Mature)</option>
+                                                <option value="SC513">Maize - SC513 (Early Mature)</option>
+                                                <option value="SC Saga">Soybean - SC Saga</option>
+                                                <option value="SC Serena">Wheat - SC Serena</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="mobile-btn" id="btn-submit-reg">
+                                            <span>Register & Enter App</span>
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- SCREEN 2: MOBILE HOME / DASHBOARD -->
+                            <div class="mobile-screen" id="mobile-home-screen">
+                                <div class="mobile-app-bar">
+                                    <div class="farmer-profile-mini">
+                                        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                                        <div>
+                                            <h4 id="display-farmer-name">Farmer Name</h4>
+                                            <p id="display-farmer-phone">+2637...</p>
+                                        </div>
+                                    </div>
+                                    <button class="logout-btn" id="btn-logout-farmer" title="Switch Farmer"><i class="fa-solid fa-right-from-bracket"></i></button>
+                                </div>
+                                <div class="mobile-body">
+                                    <!-- Weather / Crop Banner -->
+                                    <div class="crop-status-card">
+                                        <div class="card-left">
+                                            <span id="home-seed-tag">My Active Seed</span>
+                                            <h3 id="display-farmer-variety">Maize SC608</h3>
+                                            <span class="crop-badge" id="display-farmer-district">Zimbabwe, Region II</span>
+                                        </div>
+                                        <div class="card-right">
+                                            <i class="fa-solid fa-cloud-sun-rain"></i>
+                                            <p>28°C</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Menu Cards (Now 2x2 grid to match Production HomeScreen UI) -->
+                                    <div class="menu-grid">
+                                        <button class="menu-card" id="btn-go-chat">
+                                            <div class="icon-wrap chat-color"><i class="fa-solid fa-robot"></i></div>
+                                            <h4 id="menu-chat-title">AI Advisor</h4>
+                                            <p id="menu-chat-sub">Advisory & pest tips</p>
+                                        </button>
+                                        <button class="menu-card" id="btn-go-order">
+                                            <div class="icon-wrap order-color"><i class="fa-solid fa-cart-shopping"></i></div>
+                                            <h4 id="menu-order-title">Seed Shop</h4>
+                                            <p id="menu-order-sub">Order seed stock</p>
+                                        </button>
+                                        <button class="menu-card" id="btn-go-prices">
+                                            <div class="icon-wrap price-color"><i class="fa-solid fa-chart-line"></i></div>
+                                            <h4 id="menu-prices-title">Prices</h4>
+                                            <p id="menu-prices-sub">Live commodities</p>
+                                        </button>
+                                        <button class="menu-card" id="btn-go-callback">
+                                            <div class="icon-wrap callback-color"><i class="fa-solid fa-headset"></i></div>
+                                            <h4 id="menu-callback-title">Request Call</h4>
+                                            <p id="menu-callback-sub">Expert support</p>
+                                        </button>
+                                    </div>
+
+                                    <!-- Seed Co Announcement -->
+                                    <div class="announcement-section">
+                                        <h5 id="announcement-header"><i class="fa-solid fa-bullhorn"></i> Seed Co Bulletin</h5>
+                                        <div class="announcement-card">
+                                            <p><strong>Early planting warning:</strong> High probability of dry spelling in mid-November. Consider early-maturing varieties like SC608 or SC513.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SCREEN 3: AI CROP ADVISORY CHATBOT -->
+                            <div class="mobile-screen" id="mobile-chat-screen">
+                                <div class="mobile-app-bar subpage">
+                                    <button class="back-btn" data-target="mobile-home-screen"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <div>
+                                        <h4 id="chat-header-title">AI Crop Advisor</h4>
+                                        <p id="chat-header-sub">Seed Co Agronomist bot</p>
+                                    </div>
+                                    <div class="bot-badge">Online</div>
+                                </div>
+                                <div class="chat-container">
+                                    <div class="chat-messages" id="chat-messages-box">
+                                        <div class="message bot">
+                                            <div class="msg-bubble" id="chat-welcome-bubble">
+                                                Hello! Ask me any agronomic questions regarding your crop or seed variety. How can I help you today?
+                                            </div>
+                                            <span class="msg-time">Just now</span>
+                                        </div>
+                                    </div>
+                                    <div class="chat-input-area">
+                                        <input type="text" id="chat-user-input" placeholder="e.g. When should I apply top dressing?">
+                                        <button id="btn-send-chat"><i class="fa-solid fa-paper-plane"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SCREEN 4: SEED ORDERING MODULE -->
+                            <div class="mobile-screen" id="mobile-order-screen">
+                                <div class="mobile-app-bar subpage">
+                                    <button class="back-btn" data-target="mobile-home-screen"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <div>
+                                        <h4 id="shop-header-title">Seed Shop</h4>
+                                        <p id="shop-header-sub">Order direct from depots</p>
+                                    </div>
+                                </div>
+                                <div class="mobile-body scrollable">
+                                    <div class="shop-intro">
+                                        <p id="shop-intro-desc">Select your variety and nearest depot to request seed bags. You'll pay and pick up at the depot.</p>
+                                    </div>
+                                    <form id="order-form" class="order-form">
+                                        <div class="form-group">
+                                            <label id="order-label-variety">Select Seed Variety</label>
+                                            <select id="order-seed-variety" required>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label id="order-label-qty">Quantity (Bags - 25kg)</label>
+                                            <input type="number" id="order-quantity" value="10" min="1" max="1000" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label id="order-label-depot">Nearest Depot</label>
+                                            <select id="order-depot" required>
+                                            </select>
+                                        </div>
+                                        <div class="depot-info-card" id="selected-depot-card" style="display:none;">
+                                            <div class="depot-title"><i class="fa-solid fa-location-dot"></i> <span id="depot-card-name">Harare Depot</span></div>
+                                            <div class="depot-address" id="depot-card-addr">Address info</div>
+                                            <div class="depot-contact" id="depot-card-contact">Contact info</div>
+                                        </div>
+                                        <button type="submit" class="mobile-btn shop-color-btn" id="btn-submit-order">
+                                            <i class="fa-solid fa-bag-shopping"></i> Submit Seed Request
+                                        </button>
+                                    </form>
+                                    <div class="order-success-overlay" id="order-success-screen" style="display: none;">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <h3 id="order-success-title">Order Submitted!</h3>
+                                        <p id="order-success-desc">Your request has been sent to Seed Co. You will receive SMS verification details shortly.</p>
+                                        <button class="mobile-btn" onclick="document.getElementById('order-success-screen').style.display='none';">Dismiss</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SCREEN 5: LIVE MARKET PRICES -->
+                            <div class="mobile-screen" id="mobile-prices-screen">
+                                <div class="mobile-app-bar subpage">
+                                    <button class="back-btn" data-target="mobile-home-screen"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <div>
+                                        <h4 id="prices-header-title">Live Market Feed</h4>
+                                        <p id="prices-header-sub">Zimbabwe commodity prices</p>
+                                    </div>
+                                </div>
+                                <div class="mobile-body">
+                                    <div class="price-header-info">
+                                        <span id="prices-header-desc">Current market prices per Metric Tonne (USD). Refreshed daily.</span>
+                                    </div>
+                                    <div class="prices-list" id="prices-list-container">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SCREEN 6: REQUEST CALLBACK (New screen matching Production) -->
+                            <div class="mobile-screen" id="mobile-callback-screen">
+                                <div class="mobile-app-bar subpage">
+                                    <button class="back-btn" data-target="mobile-home-screen"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <div>
+                                        <h4 id="callback-header-title">Agronomist Callback</h4>
+                                        <p id="callback-header-sub">Expert support queue</p>
+                                    </div>
+                                </div>
+                                <div class="mobile-body">
+                                    <div class="shop-intro">
+                                        <p id="callback-intro-desc">Request an expert Extension Officer to call you. Please select your category and briefly describe your issue.</p>
+                                    </div>
+                                    <form id="callback-form" class="order-form">
+                                        <div class="form-group">
+                                            <label id="callback-label-cat">Select Category</label>
+                                            <select id="callback-category" required>
+                                                <!-- Populated dynamically via JS -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label id="callback-label-det">Detailed Description of Issue</label>
+                                            <textarea id="callback-details" rows="4" style="background:#1e293b; border:1px solid #334155; color:#fff; border-radius:8px; padding:0.5rem; outline:none; font-family:var(--font-body); font-size:0.75rem;" required></textarea>
+                                        </div>
+                                        <button type="submit" class="mobile-btn" style="background:var(--accent-purple);" id="btn-submit-callback">
+                                            <i class="fa-solid fa-headset"></i> Submit Call Request
+                                        </button>
+                                    </form>
+                                    <div class="order-success-overlay" id="callback-success-screen" style="display: none;">
+                                        <i class="fa-solid fa-circle-check" style="color:var(--accent-purple);"></i>
+                                        <h3 id="callback-success-title">Request Logged!</h3>
+                                        <p id="callback-success-desc">An agronomist will contact you shortly on your registered number.</p>
+                                        <button class="mobile-btn" onclick="document.getElementById('callback-success-screen').style.display='none';">Dismiss</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Home Button Indicator -->
+                        <div class="phone-home-button"></div>
+                    </div>
+                </div>
+
+                <!-- USSD / SMS FALLBACK SIMULATION COMPONENT (Updated with Sandbox layouts) -->
+                <div class="ussd-simulation-panel">
+                    <div class="panel-header">
+                        <h4><i class="fa-solid fa-flask"></i> SMS & USSD Sandbox</h4>
+                        <span class="badge-sms">Gateway Active</span>
+                    </div>
+                    <div class="sandbox-tabs">
+                        <button class="sandbox-tab-btn active" id="tab-btn-ussd">USSD (*140#)</button>
+                        <button class="sandbox-tab-btn" id="tab-btn-sms">SMS (AI Chat)</button>
+                    </div>
+
+                    <!-- Sandbox 1: USSD Panel -->
+                    <div class="ussd-interface" id="sandbox-panel-ussd">
+                        <div class="ussd-phone-screen">
+                            <div class="ussd-header">USSD Session: Active</div>
+                            <div class="ussd-text-content" id="ussd-screen-text">
+                                Welcome to SeedPulse USSD Menu<br>Select Language:<br>1. English<br>2. Shona<br>3. Ndebele
+                            </div>
+                            <div class="ussd-input-row">
+                                <span class="prompt">></span>
+                                <input type="text" id="ussd-user-input" placeholder="Enter selection">
+                            </div>
+                        </div>
+                        <div class="ussd-controls">
+                            <button class="ussd-btn action-btn" id="btn-ussd-send">Send</button>
+                            <button class="ussd-btn reset-btn" id="btn-ussd-reset">Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox 2: SMS Panel -->
+                    <div class="ussd-interface" id="sandbox-panel-sms" style="display: none;">
+                        <div class="sms-log-screen" id="sms-sandbox-log">
+                            <div class="sms-chat-msg system">System: Enter query below. Use prefix 'ADVICE:' for custom questions.</div>
+                        </div>
+                        <div class="sms-sandbox-input-row">
+                            <input type="text" id="sms-sandbox-sender" value="+263777123456" placeholder="Sender Phone">
+                            <input type="text" id="sms-sandbox-body" placeholder="Message content...">
+                            <button id="btn-sms-sandbox-send"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- RIGHT COLUMN: SEED CO ADMIN WEB DASHBOARD -->
+            <section class="dashboard-section">
+                <div class="section-title-wrapper">
+                    <h2><i class="fa-solid fa-chart-line"></i> Seed Co Central Management Dashboard</h2>
+                    <p>Aggregated real-time agronomical insights, order requests, and chatbot analysis.</p>
+                </div>
+
+                <!-- Key Metrics row -->
+                <div class="metrics-grid">
+                    <div class="metric-card card-cyan">
+                        <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-total-farmers">0</h3>
+                            <span>Registered Farmers</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-orange">
+                        <div class="metric-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-pending-orders">0</h3>
+                            <span>Pending Seed Orders</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-emerald">
+                        <div class="metric-icon"><i class="fa-solid fa-headset"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-pending-callbacks">0</h3>
+                            <span>Callback Requests</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-purple">
+                        <div class="metric-icon"><i class="fa-solid fa-message"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-total-queries">0</h3>
+                            <span>AI Advisory Queries</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="charts-row">
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-map-location-dot"></i> Regional Planting Distribution</h4>
+                        <div class="canvas-holder">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-wheat-awn"></i> Top Seed Varieties Requested</h4>
+                        <div class="canvas-holder">
+                            <canvas id="varietyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-comments"></i> AI Advisory Topics Analyzed</h4>
+                        <div class="canvas-holder">
+                            <canvas id="topicChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI STRATEGIC ADVISOR -->
+                <div class="ai-advisor-row">
+                    <div class="ai-advisor-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-brain"></i> Seed Co Strategic AI Advisor</h4>
+                            <span class="table-badge highlight">Market & Agronomy Intelligence</span>
+                        </div>
+                        <div class="ai-chat-box" id="admin-ai-chat-box">
+                            <div class="message bot">
+                                <div class="msg-bubble">
+                                    Greetings! I am your Seed Co Strategic AI. I have live access to current market prices, our seed catalog, and climatic data for Zimbabwe's regions. How can I assist your planning today?
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ai-input-area">
+                            <textarea id="admin-ai-input" placeholder="Ask about market trends, regional seed matching, or new variety development..." rows="2"></textarea>
+                            <button id="btn-admin-ai-send" class="admin-ai-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Lists -->
+                <div class="tables-row">
+                    <!-- CALLBACK QUEUE -->
+                    <div class="table-container callback-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-phone-volume"></i> Agronomist Callback Queue</h4>
+                            <span class="table-badge highlight">Extension Service</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="pending-callbacks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer Phone</th>
+                                        <th>Category</th>
+                                        <th>Details</th>
+                                        <th>Created At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">No callbacks pending.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ORDERS -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-truck-ramp-box"></i> Pending Seed Orders</h4>
+                            <span class="table-badge">Action Required</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="pending-orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer Phone</th>
+                                        <th>Seed Variety</th>
+                                        <th>Qty (Bags)</th>
+                                        <th>Depot</th>
+                                        <th>Ordered At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">Loading orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- NEW FARMERS -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-user-plus"></i> Newly Registered Farmers</h4>
+                            <span class="table-badge highlight">Zimbabwe Hub</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="new-farmers-table">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer Phone</th>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Seed Planted</th>
+                                        <th>Language</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">Loading farmers...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Javascript handlers -->
+    <script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

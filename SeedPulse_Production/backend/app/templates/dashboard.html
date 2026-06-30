@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeedPulse | Central Operations Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sandbox.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Operations Bar -->
+        <header class="top-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-leaf"></i></div>
+                <div class="logo-text">
+                    <h1>SeedPulse Central</h1>
+                    <span>Production Management Portal</span>
+                </div>
+            </div>
+            <div class="header-badges">
+                <div class="badge-pill connection-status">
+                    <span class="status-dot online"></span>
+                    <span>Database: Supabase PostgreSQL</span>
+                </div>
+                <button class="sandbox-toggle-btn" id="btn-toggle-sandbox">
+                    <i class="fa-solid fa-flask"></i> <span>Open SMS/USSD Sandbox</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace-wrapper">
+            
+            <!-- ADMIN PANEL -->
+            <main class="dashboard-panel">
+                <!-- KPI stats -->
+                <div class="metrics-grid">
+                    <div class="metric-card card-cyan">
+                        <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-total-farmers">0</h3>
+                            <span>Farmers Connected</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-orange">
+                        <div class="metric-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-pending-orders">0</h3>
+                            <span>Active Orders</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-emerald">
+                        <div class="metric-icon"><i class="fa-solid fa-phone-volume"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-pending-callbacks">0</h3>
+                            <span>Callback Requests</span>
+                        </div>
+                    </div>
+                    <div class="metric-card card-purple">
+                        <div class="metric-icon"><i class="fa-solid fa-message"></i></div>
+                        <div class="metric-data">
+                            <h3 id="stat-total-queries">0</h3>
+                            <span>AI Queries Logged</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs -->
+                <div class="charts-row">
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-map-location-dot"></i> Regional Distributions</h4>
+                        <div class="canvas-holder">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-wheat-awn"></i> Seed Popularity Index</h4>
+                        <div class="canvas-holder">
+                            <canvas id="varietyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container-wrapper">
+                        <h4><i class="fa-solid fa-comments"></i> AI Topic Breakdown</h4>
+                        <div class="canvas-holder">
+                            <canvas id="topicChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Queues & Tables -->
+                <div class="queues-container">
+                    
+                    <!-- 1. PENDING CALLS QUEUE -->
+                    <div class="table-container callback-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-headset"></i> Agronomist Callback Queue</h4>
+                            <span class="table-badge highlight">Assigned to Extension Team</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="callbacks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer Phone</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Created At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">No callback requests pending.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 2. PENDING ORDERS QUEUE -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-truck-ramp-box"></i> Pending Seed Orders</h4>
+                            <span class="table-badge">Action Required</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Farmer Phone</th>
+                                        <th>Seed Variety</th>
+                                        <th>Qty (Bags)</th>
+                                        <th>Depot</th>
+                                        <th>Ordered At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">Loading orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 3. FARMERS LIST -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h4><i class="fa-solid fa-user-plus"></i> Newly Registered Farmers</h4>
+                            <span class="table-badge">Zimbabwe Hub</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table id="farmers-table">
+                                <thead>
+                                    <tr>
+                                        <th>Phone</th>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Variety</th>
+                                        <th>Language</th>
+                                        <th>Registered At</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">Loading farmers...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <!-- SLIDE-OUT SMS/USSD SANDBOX DRAWER -->
+            <aside class="sandbox-drawer" id="sandbox-drawer">
+                <div class="drawer-header">
+                    <h3><i class="fa-solid fa-flask"></i> SMS & USSD Gateway Sandbox</h3>
+                    <button class="close-btn" id="btn-close-sandbox"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="drawer-body">
+                    <p class="desc">Simulate actual GSM gateway payload requests for testing SMS keywords and USSD menu selections.</p>
+                    
+                    <!-- 1. USSD Simulator -->
+                    <div class="sandbox-tool">
+                        <h5>USSD Menu Console (*140#)</h5>
+                        <div class="ussd-console">
+                            <div class="ussd-screen" id="ussd-screen">
+                                Welcome to SeedPulse USSD Menu<br>Select Language:<br>1. English<br>2. Shona<br>3. Ndebele
+                            </div>
+                            <div class="ussd-input-wrap">
+                                <span class="prompt">></span>
+                                <input type="text" id="ussd-input" placeholder="Type select option">
+                            </div>
+                        </div>
+                        <div class="console-actions">
+                            <button class="btn btn-yellow" id="btn-ussd-send">Send Input</button>
+                            <button class="btn btn-gray" id="btn-ussd-reset">Reset Dial</button>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- 2. SMS Simulator -->
+                    <div class="sandbox-tool">
+                        <h5>SMS AI Chatbot Interface</h5>
+                        <p class="desc-small">Prefix message with <code>ADVICE:</code> for AI queries, or text general inputs.</p>
+                        <div class="sms-phone">
+                            <div class="sms-log" id="sms-log-box">
+                                <div class="sms-msg system">System: Enter phone number below to start chat session.</div>
+                            </div>
+                            <div class="sms-input-row">
+                                <input type="text" id="sms-sender" value="+263777888999" placeholder="Sender Phone" style="width: 30%">
+                                <input type="text" id="sms-body" placeholder="Message content..." style="flex: 1">
+                                <button id="btn-sms-send"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- Script controllers -->
+    <script>
+        // API Base URL hooks
+        const API_BASE = '/api';
+    </script>
+    <script src="{{ url_for('static', filename='js/sandbox.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
